@@ -1,0 +1,46 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "./generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+
+model Setting {
+  key   String @id
+  value String
+}
+
+model WeightReading {
+  id          String  @id
+  raw         String
+  gross       Float?
+  tare        Float?
+  net         Float?
+  unit        String   // "KG" | "T" (guardamos maiúsculo)
+  status      String?  // "00" estável, etc
+  indicatorId String?
+  readAt      DateTime
+  source      String   // "validated" etc
+  ticketHint  String?
+  
+  @@index([readAt])
+}
+
+model Outbox {
+  id          String   @id
+  type        String
+  payloadJson String
+  createdAt   DateTime @default(now())
+  sentAt      DateTime?
+  attempts    Int      @default(0)
+  lastError   String?
+  
+  @@index([sentAt])
+}
